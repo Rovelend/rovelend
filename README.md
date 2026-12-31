@@ -5,6 +5,8 @@ USDG lending on X Layer (chain 196) where money leaves only with two approvals: 
 
 **Status:** live on X Layer with low limits. Not audited. Website: https://rovelend.xyz · X: https://x.com/rovelend_xyz
 
+Submitted to the X Layer Post-Quantum Hackathon on 31 December 2026. Not affiliated with or endorsed by OKX.
+
 | Contract | Address on X Layer |
 |---|---|
 | LendingPool | `0x8747cF7c913B63129543B97811dB7268a88072bC` |
