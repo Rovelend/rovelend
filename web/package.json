@@ -1,0 +1,35 @@
+{
+  "name": "rovelend-web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "test:live": "node --test test/live/quantum.test.ts",
+    "abi": "node scripts/abi.mjs"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.8.2",
+    "@tanstack/react-query": "5.107.1",
+    "next": "16.5.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "viem": "2.58.18",
+    "wagmi": "3.7.12"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "22.19.19",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "typescript": "5.9.3"
+  }
+}

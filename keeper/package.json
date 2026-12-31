@@ -1,0 +1,27 @@
+{
+  "name": "rovelend-keeper",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "liquidator": "node --env-file-if-exists=../.env src/liquidator-main.ts",
+    "monitor": "node --env-file-if-exists=../.env src/monitor-main.ts",
+    "import": "node src/import-main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/unit.test.ts",
+    "test:e2e": "node --test test/e2e.test.ts",
+    "test:live": "node --test test/live/*.test.ts"
+  },
+  "dependencies": {
+    "viem": "2.58.18"
+  },
+  "devDependencies": {
+    "@noble/post-quantum": "0.8.2",
+    "@types/node": "22.19.19",
+    "typescript": "5.9.3"
+  }
+}

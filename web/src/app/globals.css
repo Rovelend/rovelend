@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: dark;
+  --page: #0b0b0d;
+  --surface: #141417;
+  --raised: #1c1c20;
+  --ink: #f5f5f6;
+  --muted: #a0a0a9;
+  --line: #ffffff12;
+  --good: #7fd6ae;
+  --warn: #e9c98a;
+  --bad: #f08a78;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-figtree), 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+body { background: var(--page); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { text-wrap: balance; }
+button:not(:disabled) { cursor: pointer; }
+:focus-visible { outline: 2px solid #ffffff80; outline-offset: 3px; }
+.num { font-variant-numeric: tabular-nums; }
+.wrap { width: min(1200px, 100% - 40px); margin-inline: auto; }
+
+@layer components {
+/* Depth comes from a light top edge and a wide, faint shadow, not from hard outlines. */
+.card { border-radius: 24px; background: linear-gradient(180deg, #18181c, #131316); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 #ffffff0d, 0 24px 60px -32px #000; }
+.well { border-radius: 18px; background: #0e0e11; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 0.2s; }
+.well:focus-within { box-shadow: inset 0 0 0 1px #ffffff4d; }
+.well input, .well textarea { outline: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: 999px; font-size: 15px; font-weight: 550; white-space: nowrap; transition: background-color 0.2s, opacity 0.2s, filter 0.2s, transform 0.2s; }
+.btn:active:not(:disabled) { transform: scale(0.985); }
+.btn-sm { min-height: 40px; padding: 0 18px; font-size: 14px; }
+.btn-main { background: linear-gradient(180deg, #ffffff, #dcdce0); color: #0b0b0d; box-shadow: 0 10px 30px -14px #ffffff66; }
+.btn-main:hover:not(:disabled) { filter: brightness(1.04) drop-shadow(0 4px 14px #ffffff26); }
+.btn-main:disabled { background: #26262b; color: #a0a0a9; box-shadow: none; cursor: not-allowed; }
+.btn-soft { background: #ffffff0f; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.btn-soft:hover:not(:disabled) { background: #ffffff1c; }
+.row-link { transition: background-color 0.2s; }
+.row-link:hover { background: #ffffff08; }
+.float { animation: float 9s ease-in-out infinite; }
+.enter { animation: enter 0.35s ease-out; }
+@keyframes float { 50% { transform: translateY(-10px); } }
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+}
+.hero-scene { mask-image: linear-gradient(#000 62%, transparent); }
+@media (max-width: 1023px) {
+  .hero-scene { top: auto !important; bottom: 0; height: 460px !important; object-position: 80% 50% !important; mask-image: linear-gradient(transparent, #000 35%, #000 70%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }

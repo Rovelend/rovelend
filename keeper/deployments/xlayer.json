@@ -1,0 +1,40 @@
+{
+  "accountFactory": "0xa697f6cF9DE51dF6077F5FAe5296e43E25562BFd",
+  "chainId": 196,
+  "executor": "0x588131ed2DF91b2EeA64Bb467dF02FD9727B8E4C",
+  "pool": "0x8747cF7c913B63129543B97811dB7268a88072bC",
+  "quantumAdmin": "0x95563B53d5f0e67d60Afc1b2e8ff3EAB458e2C38",
+  "revenueRouter": "0xe05333E9CF18f0BEDCEAB8cD66B139a72d142b57",
+  "router": "0xFb385f27402D7F748cC437b1b8D8A9F6b8fF4d3D",
+  "startBlock": 79935080,
+  "timelock": "0x4b9Ac7632cfd67c9d64B94d9119d3220EC6B5dF5",
+  "gasAsset": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
+  "markets": [
+    {
+      "symbol": "WOKB",
+      "asset": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
+      "route": [
+        "0x5d7e3ad08b0c52e460787677b0632cd024df437c"
+      ],
+      "flashPool": "0xbb9a35f790ea6ea9763b99e885f33bcf95860d40"
+    },
+    {
+      "symbol": "xETH",
+      "asset": "0xe7b000003a45145decf8a28fc755ad5ec5ea025a",
+      "route": [
+        "0x6e18cebfb9c5bbcf127b97a6dab026e941fff6d5"
+      ],
+      "flashPool": "0xbb9a35f790ea6ea9763b99e885f33bcf95860d40",
+      "reserveFeed": "0x4a045c9f2420dbd652c50ce578c8e6ebc13f8b9f"
+    },
+    {
+      "symbol": "xSOL",
+      "asset": "0x505000008de8748dbd4422ff4687a4fc9beba15b",
+      "route": [
+        "0x1284d2df2bf7dac317d219d055bd16f8259e06df"
+      ],
+      "flashPool": "0xbb9a35f790ea6ea9763b99e885f33bcf95860d40",
+      "reserveFeed": "0x2ecfa14107ebd99049f05878be4e1d2d180761ee"
+    }
+  ]
+}

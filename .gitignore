@@ -1,0 +1,10 @@
+node_modules/
+contracts/lib/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+keeper/state/
+.env
+.env.*
+!.env.example
+.DS_Store

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.rovelend.xyz"
+        }
+      ],
+      "destination": "https://rovelend.xyz/:path*",
+      "permanent": true
+    }
+  ]
+}
