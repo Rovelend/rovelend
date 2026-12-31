@@ -28,6 +28,16 @@ Submitted to the X Layer Post-Quantum Hackathon on 31 December 2026. Not affilia
 | `QuantumAdmin` | Two-key administrator. Its proposals still wait 48 hours in the timelock |
 | `LendingPool` and the rest | Isolated markets, two price sources, liquidation, revenue |
 
+## Liquidation bot
+
+`keeper/` holds the bot and a monitor. **The bot is not running on X Layer yet.** The live executor has no operator, so it
+refuses every call until the administrator names one through `QuantumAdmin` with both keys. Anybody else can still call
+`liquidate` on the pool directly.
+
+The bot is tested on a local fork against the live contracts and two-key accounts. It sends nothing unless `DRY_RUN=false`
+and `ALLOW_MAINNET=true` are set. By default it skips a liquidation that earns less than 1 USDG after gas
+(`MIN_PROFIT_USDG`), so very small loans can stay open below the limit.
+
 ## Website
 
 `web/` is a Next.js site in English and Chinese. Without the addresses in `web/.env.example` it runs as a preview that
