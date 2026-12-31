@@ -68,10 +68,11 @@ function testClient(c: Config) {
     .extend(walletActions);
 }
 
+/** The gas is fixed: anvil estimates at the time of the last block, where no interest is due yet, and comes out too low. */
 async function as(account: Address, address: Address, abi: any, functionName: string, args: unknown[]): Promise<void> {
   await client.impersonateAccount({ address: account });
   await client.setBalance({ address: account, value: 10n ** 20n });
-  const hash = await client.writeContract({ account, address, abi, functionName, args, chain: null } as any);
+  const hash = await client.writeContract({ account, address, abi, functionName, args, chain: null, gas: 8_000_000n } as any);
   assert.equal((await client.waitForTransactionReceipt({ hash })).status, 'success', functionName);
   await client.stopImpersonatingAccount({ address: account });
 }

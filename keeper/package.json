@@ -13,7 +13,7 @@
     "import": "node src/import-main.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/unit.test.ts",
-    "test:e2e": "node --test test/e2e.test.ts",
+    "test:e2e": "node --test test/e2e.test.ts test/rovelend.e2e.test.ts",
     "test:live": "node --test test/live/*.test.ts"
   },
   "dependencies": {
