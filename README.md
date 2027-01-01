@@ -3,7 +3,8 @@
 USDG lending on X Layer (chain 196) where money leaves only with two approvals: the user's wallet and an ML-DSA-65
 (FIPS 204) signature, checked on chain by X Layer's post-quantum precompile.
 
-**Status:** live on X Layer with low limits. Not audited. Website: https://rovelend.xyz · X: https://x.com/rovelend_xyz
+**Status:** live on X Layer with low limits. Not audited. Website: https://rovelend.xyz · X: https://x.com/rovelend_xyz ·
+Telegram: https://t.me/+A1qOwM1tcoZjODZi
 
 Submitted to the X Layer Post-Quantum Hackathon on 31 December 2026. Not affiliated with or endorsed by OKX.
 
@@ -16,6 +17,9 @@ Submitted to the X Layer Post-Quantum Hackathon on 31 December 2026. Not affilia
 | TimelockController (48 h) | `0x4b9Ac7632cfd67c9d64B94d9119d3220EC6B5dF5` |
 | RevenueRouter | `0xe05333E9CF18f0BEDCEAB8cD66B139a72d142b57` |
 | LiquidationExecutor | `0x588131ed2DF91b2EeA64Bb467dF02FD9727B8E4C` |
+
+The ROVELEND token is `0x27C83Eb365Cda80226066D9d7C2DF1C9e2DE9884`. The protocol does not use it, and it gives no claim on
+deposits, protocol revenue or votes.
 
 `node scripts/check.mjs` compares the live contracts with this code.
 
@@ -36,7 +40,7 @@ refuses every call until the administrator names one through `QuantumAdmin` with
 
 The bot is tested on a local fork against the live contracts and two-key accounts. It sends nothing unless `DRY_RUN=false`
 and `ALLOW_MAINNET=true` are set. By default it skips a liquidation that earns less than 1 USDG after gas
-(`MIN_PROFIT_USDG`), so very small loans can stay open below the limit.
+(`MIN_PROFIT_USDG`), so very small loans can stay open below the limit. How to run it: [keeper/README.md](keeper/README.md).
 
 ## Website
 
@@ -64,7 +68,11 @@ npm run contracts:test:fork   # real X Layer state
 cd keeper && npm ci && npm run test:live   # real signatures and the real precompile, read-only
 ```
 
+## Security
+
+Please report problems privately: [SECURITY.md](SECURITY.md).
+
 ## Origin
 
-The pool, oracles and liquidation bot build on earlier open-source code under the MIT license, including earlier work by the
-same builder. The two-key contracts are new. See [LICENSE](LICENSE).
+The pool, oracles and liquidation bot build on earlier open-source code under the MIT license. The two-key contracts are
+new. See [LICENSE](LICENSE).
