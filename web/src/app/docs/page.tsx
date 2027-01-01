@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { Article } from '@/components/Article';
-import { LIVE } from '@/lib/config';
+import { LIVE, TOKEN } from '@/lib/config';
 
 export const metadata = { title: 'Docs' };
 
@@ -20,7 +20,8 @@ export default function Docs() {
       ['Prices', 'Liquidations use Chainlink. New loans also need a 30 minute Uniswap V3 average: the lower price counts, and if the two differ too much, borrowing stops.'],
       ['Bad debt', 'If collateral does not cover a loan, the safety reserve pays first. What is left is a loss for the suppliers.'],
       ['Control', 'The contracts cannot be upgraded. Parameters, price sources and the rate model can be changed through a timelock with a 48 hour delay, and proposing a change needs two keys as well. A harmful change could drain the pool, so the delay lets users leave, as far as there is free USDG. A guardian can pause new loans and deposits at once.'],
-      ['Origin', 'The lending pool builds on earlier open-source code under the MIT license, including earlier work by the same builder. The two-key account is new. Rovelend is not affiliated with or endorsed by OKX, Chainlink, Uniswap or any token issuer.'],
+      ['Token', `The only official ROVELEND token is ${TOKEN} on X Layer. It gives no claim on deposits, protocol revenue or votes, and you do not need it to use Rovelend. There is no promise about its price, and you can lose everything you put in.`],
+      ['Origin', 'The lending pool builds on earlier open-source code under the MIT license. The two-key account is new. Rovelend is not affiliated with or endorsed by OKX, Chainlink, Uniswap or any token issuer.'],
     ] }}
     zh={{ title: 'Rovelend 如何运作', sections: [
       ['状态', LIVE ? '合约已在 X Layer 上运行,但尚未经过独立审计,因此存款和借款均设有上限。您可能损失全部存入资金。' : '合约已编写并测试,但尚未审计,也未部署到 X Layer。以下内容描述代码计划运行的方式。'],
@@ -34,7 +35,8 @@ export default function Docs() {
       ['价格', '清算使用 Chainlink 价格。新增借款还需要 Uniswap V3 的 30 分钟均价:取较低者,若两者偏差过大则停止借款。'],
       ['坏账', '若抵押品不足以覆盖借款,先由安全储备支付,剩余部分由存款人承担。'],
       ['控制权', '合约不可升级。参数、价格来源和利率模型可通过 48 小时时间锁变更,提出变更同样需要两把密钥。恶意变更可能掏空资金池,延迟的意义在于让用户有时间离开,但受可用 USDG 限制。守护者可立即暂停新的借款和存款。'],
-      ['来源', '借贷资金池基于早期的 MIT 许可开源代码,其中包括同一开发者的早期作品。双密钥账户为全新开发。Rovelend 与 OKX、Chainlink、Uniswap 及任何代币发行方均无隶属或背书关系。'],
+      ['代币', `唯一官方 ROVELEND 代币位于 X Layer,地址为 ${TOKEN}。该代币不赋予对存款、协议收入或投票的任何权利,使用 Rovelend 也无需持有。我们不对其价格作任何承诺,您可能损失全部投入。`],
+      ['来源', '借贷资金池基于早期的 MIT 许可开源代码。双密钥账户为全新开发。Rovelend 与 OKX、Chainlink、Uniswap 及任何代币发行方均无隶属或背书关系。'],
     ] }}
   />;
 }

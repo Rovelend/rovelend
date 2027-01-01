@@ -44,6 +44,9 @@ export const chain = defineChain({
 
 export const explorer = (kind: 'address' | 'tx', value: string) => `${chain.blockExplorers.default.url}/${kind}/${value}`;
 
+/** The ROVELEND token on X Layer mainnet. The protocol does not use it. */
+export const TOKEN: Address = '0x27C83Eb365Cda80226066D9d7C2DF1C9e2DE9884';
+
 export const USDG = { address: '0x4ae46a509F6b1D9056937BA4500cb143933D2dc8' as Address, decimals: 6, symbol: 'USDG' };
 /** The wrapped form of OKB, which pays for gas. */
 export const WOKB: Address = '0xe538905cf8410324e03A5A23C1c177a474D59b2b';

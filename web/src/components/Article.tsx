@@ -19,7 +19,7 @@ export function Article({ en, zh, contents = false }: { en: Text; zh: Text; cont
       <article className="max-w-[680px]">
         <h1 className="text-[40px] font-[500] leading-tight tracking-[-0.03em]">{text.title}</h1>
         <div className="mt-10 space-y-11 text-[16px] leading-7 text-[#bdbdc5]">
-          {text.sections.map(([h, body], i) => <section key={h} id={`s${i}`}><h2 className="text-[20px] font-[550] tracking-[-0.02em] text-ink">{h}</h2><p className="mt-3">{body}</p></section>)}
+          {text.sections.map(([h, body], i) => <section key={h} id={`s${i}`}><h2 className="text-[20px] font-[550] tracking-[-0.02em] text-ink">{h}</h2><p className="mt-3 [overflow-wrap:anywhere]">{body}</p></section>)}
         </div>
       </article>
     </div>
