@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { join } from 'node:path';
-import { formatUnits, parseEventLogs, type Address, type Log, type PublicClient } from 'viem';
-import { adapterAbi, erc20Abi, feedAbi, governanceAbi, poolAbi, routerAbi } from './abi.ts';
+import { formatUnits, parseEventLogs, zeroAddress, type Address, type Log, type PublicClient } from 'viem';
+import { adapterAbi, adminAbi, erc20Abi, executorAbi, feedAbi, governanceAbi, poolAbi, routerAbi } from './abi.ts';
 import type { Alert, Alerts, Severity } from './alerts.ts';
 import { check, type MarketSnapshot, type Snapshot, type Thresholds } from './checks.ts';
 import type { Config, Market } from './config.ts';
@@ -32,9 +32,15 @@ const EVENTS: Record<string, Severity> = {
   CallExecuted: 'warning',
   Cancelled: 'warning',
   MinDelayChange: 'critical',
+  KeyRegistered: 'critical',
+  KeyReplaced: 'critical',
+  RecoveryRequested: 'critical',
+  RecoveryCancelled: 'warning',
+  Executed: 'critical',
+  OperatorSet: 'critical',
 };
 
-const allEvents = [...poolAbi, ...routerAbi, ...governanceAbi].filter((item) => item.type === 'event');
+const allEvents = [...poolAbi, ...routerAbi, ...governanceAbi, ...adminAbi].filter((item) => item.type === 'event');
 const REMEMBERED_EVENTS = 2_000;
 
 /** Turns logs into messages. */
@@ -81,6 +87,7 @@ export class Monitor {
   readonly #heartbeat: JsonFile<{ at: number }>;
   readonly #unhealthySince = new Map<string, number>();
   readonly #reported: Set<string>;
+  readonly #startedAt = Date.now();
   #cursor: bigint;
 
   constructor(client: PublicClient, config: Config, book: PositionBook, alerts: Alerts, thresholds: Thresholds, margin?: bigint) {
@@ -107,9 +114,9 @@ export class Monitor {
   }
 
   async #reportEvents(): Promise<void> {
-    const { pool, router, revenueRouter, timelock, startBlock, markets } = this.#config.deployment;
+    const { pool, router, revenueRouter, timelock, quantumAdmin, executor, startBlock, markets } = this.#config.deployment;
     const symbols = new Map(markets.map((m) => [m.asset as string, m.symbol]));
-    const addresses = [pool, router, revenueRouter, timelock].filter((a) => a !== undefined);
+    const addresses = [pool, router, revenueRouter, timelock, quantumAdmin, executor].filter((a) => a !== undefined);
     await scan(
       this.#client,
       { addresses, cursor: this.#cursor, startBlock, size: this.#config.logRange, margin: this.#margin },
@@ -178,8 +185,16 @@ export class Monitor {
         this.#unhealthySince.set(key, since);
         return { account: p.account, symbol: symbolOf.get(p.asset) ?? p.asset, debt: p.debt, since };
       }),
-      liquidatorAt: seconds(this.#heartbeat.read()?.at),
+      liquidatorAt: seconds(this.#heartbeat.read()?.at ?? (this.#config.expectLiquidator ? this.#startedAt : undefined)),
+      operatorGas: await this.#operatorGas(),
     };
+  }
+
+  async #operatorGas(): Promise<bigint | undefined> {
+    const { executor } = this.#config.deployment;
+    if (!executor) return undefined;
+    const operator = await this.#client.readContract({ address: executor, abi: executorAbi, functionName: 'operator' });
+    return operator === zeroAddress ? undefined : this.#client.getBalance({ address: operator });
   }
 
   async #market(m: Market): Promise<MarketSnapshot> {

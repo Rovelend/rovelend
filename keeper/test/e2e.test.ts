@@ -213,7 +213,7 @@ const monitor = (c: Config) =>
     c,
     new PositionBook(client as any, c.deployment, c.logRange, join(c.stateDir, 'monitor'), 0n),
     alerts(),
-    { maxUtilization: 0.9, unhealthySeconds: 0, liquidatorSilentSeconds: 300 },
+    { maxUtilization: 0.9, unhealthySeconds: 0, liquidatorSilentSeconds: 300, minOperatorGas: 0n },
     0n,
   );
 

@@ -35,6 +35,9 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      # The server image builds, and its user can write where it has to.
+      - run: cp ../.env.example ../.env && docker compose config --quiet && docker compose build
+      - run: docker run --rm rovelend-keeper node src/wallet-main.ts state/test.env
 
   web:
     runs-on: ubuntu-latest

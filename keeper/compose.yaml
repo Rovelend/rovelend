@@ -1,0 +1,33 @@
+# Runs the bot and the monitor on one server. Both start again after a crash or a reboot.
+# Settings come from ../.env. See README.md.
+x-common: &common
+  build: .
+  image: rovelend-keeper
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  volumes: ["state:/app/state"]
+  logging:
+    options: { max-size: 10m, max-file: "5" }
+
+services:
+  liquidator:
+    <<: *common
+    env_file: ../.env
+    command: ["node", "src/liquidator-main.ts"]
+    stop_grace_period: 90s
+
+  monitor:
+    <<: *common
+    env_file: ../.env
+    environment:
+      # The monitor never sends, so it does not get the key.
+      KEEPER_PRIVATE_KEY: ""
+      DRY_RUN: "true"
+      EXPECT_LIQUIDATOR: "true"
+    command: ["node", "src/monitor-main.ts"]
+
+volumes:
+  state:

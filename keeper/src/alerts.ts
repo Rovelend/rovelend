@@ -12,17 +12,33 @@ export interface Alert {
 
 export type Send = (text: string) => Promise<void>;
 
-/** Posts to a chat webhook. `text` is read by Slack-compatible receivers, `content` by Discord. */
+/**
+ * Posts to a chat webhook. `text` is read by Slack-compatible receivers and Telegram, `content` by Discord. For Telegram the
+ * URL is https://api.telegram.org/bot<token>/sendMessage?chat_id=<id>.
+ */
 export function webhook(url: string): Send {
+  const target = new URL(url);
+  const chat = target.hostname === 'api.telegram.org' ? target.searchParams.get('chat_id') : null;
+  if (chat) target.search = '';
   return async (text) => {
-    const response = await fetch(url, {
+    const response = await fetch(target, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text, content: text }),
+      body: JSON.stringify(chat ? { chat_id: chat, text } : { text, content: text }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) throw new Error(`webhook answered ${response.status}`);
   };
+}
+
+/** Tells an outside service that the monitor is alive. That service raises the alarm when the calls stop. */
+export async function ping(url: string): Promise<void> {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error(`answered ${response.status}`);
+  } catch (error) {
+    log('warn', 'Ping failed', { reason: reason(error) });
+  }
 }
 
 /** Sends each problem once, repeats it while it lasts, and says when it is over. */

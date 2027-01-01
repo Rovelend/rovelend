@@ -51,6 +51,16 @@ export const governanceAbi = parseAbi([
   'event MinDelayChange(uint256 oldDuration, uint256 newDuration)',
 ]);
 
+/** Events of the two-key administrator and of the executor's operator. */
+export const adminAbi = parseAbi([
+  'event KeyRegistered(address indexed owner, bytes32 indexed keyHash, uint256 recoveryDelay)',
+  'event KeyReplaced(bytes32 indexed previousKeyHash, bytes32 indexed newKeyHash)',
+  'event RecoveryRequested(bytes32 indexed newKeyHash, uint256 readyAt)',
+  'event RecoveryCancelled(bytes32 indexed newKeyHash)',
+  'event Executed(address indexed target, bytes data)',
+  'event OperatorSet(address indexed previousOperator, address indexed newOperator)',
+]);
+
 export const adapterAbi = parseAbi(['function getPrice(address asset) view returns (uint256 price, uint256 updatedAt)']);
 
 export const feedAbi = parseAbi([

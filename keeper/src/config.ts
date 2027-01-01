@@ -21,6 +21,7 @@ export interface Deployment {
   revenueRouter?: Address;
   timelock?: Address;
   executor?: Address;
+  quantumAdmin?: Address;
   /** Market whose price values gas: the wrapped native token. */
   gasAsset: Address;
   markets: Market[];
@@ -39,6 +40,12 @@ export interface Config {
   webhookUrl?: string;
   alertRepeatSeconds: number;
   maxUtilization: number;
+  /** Called after every good round of the monitor. An outside service can then tell when the whole server is gone. */
+  pingUrl?: string;
+  /** The bot runs next to the monitor, so a missing sign of life is a problem from the start. */
+  expectLiquidator: boolean;
+  /** OKB the operator should keep for gas. */
+  minOperatorGas: number;
 }
 
 type Env = Record<string, string | undefined>;
@@ -94,6 +101,7 @@ export function parseDeployment(input: unknown): Deployment {
     revenueRouter: optional('revenueRouter'),
     timelock: optional('timelock'),
     executor: optional('executor'),
+    quantumAdmin: optional('quantumAdmin'),
     gasAsset,
     markets,
   };
@@ -130,5 +138,8 @@ export function loadConfig(env: Env = process.env): Config {
     webhookUrl: text(env, 'ALERT_WEBHOOK_URL'),
     alertRepeatSeconds: number(env, 'ALERT_REPEAT_SECONDS', 21_600, 60, 604_800),
     maxUtilization: number(env, 'MAX_UTILIZATION', 0.9, 0.01, 1),
+    pingUrl: text(env, 'PING_URL'),
+    expectLiquidator: text(env, 'EXPECT_LIQUIDATOR') === 'true',
+    minOperatorGas: number(env, 'MIN_OPERATOR_OKB', 0.002, 0, 1_000),
   };
 }

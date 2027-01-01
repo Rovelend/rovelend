@@ -10,6 +10,7 @@
   "scripts": {
     "liquidator": "node --env-file-if-exists=../.env src/liquidator-main.ts",
     "monitor": "node --env-file-if-exists=../.env src/monitor-main.ts",
+    "wallet": "node src/wallet-main.ts",
     "import": "node src/import-main.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/unit.test.ts",

@@ -17,6 +17,8 @@ export interface Snapshot {
   unhealthy: { account: string; symbol: string; debt: bigint; since: number }[];
   /** Time of the liquidator's last finished round, if its state directory is shared. */
   liquidatorAt?: number;
+  /** Gas money of the executor's operator, in wei. Missing while no operator is named. */
+  operatorGas?: bigint;
 }
 
 export interface MarketSnapshot {
@@ -37,6 +39,8 @@ export interface Thresholds {
   maxUtilization: number;
   unhealthySeconds: number;
   liquidatorSilentSeconds: number;
+  /** In wei. */
+  minOperatorGas: bigint;
 }
 
 const WAD = 10n ** 18n;
@@ -93,6 +97,9 @@ export function check(s: Snapshot, t: Thresholds): Alert[] {
   }
   if (s.liquidatorAt !== undefined && s.now - s.liquidatorAt > t.liquidatorSilentSeconds) {
     add('critical', 'liquidator-silent', 'The liquidation bot has not finished a round recently');
+  }
+  if (s.operatorGas !== undefined && s.operatorGas < t.minOperatorGas) {
+    add('critical', 'operator-gas', `The liquidation bot is running out of gas money: ${(Number(s.operatorGas) / 1e18).toFixed(5)} OKB left`);
   }
   return alerts;
 }

@@ -1,21 +1,26 @@
 // SPDX-License-Identifier: MIT
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Alerts, type Alert } from '../src/alerts.ts';
+import { encodeAbiParameters, encodeEventTopics, type Log } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+import { adminAbi } from '../src/abi.ts';
+import { Alerts, webhook, type Alert } from '../src/alerts.ts';
 import { check, deviationBps, isEquityWeekend, type MarketSnapshot, type Snapshot } from '../src/checks.ts';
 import { ConfigError, loadConfig, parseDeployment } from '../src/config.ts';
 import { repayCandidates } from '../src/liquidator.ts';
 import { hide, reason, redact } from '../src/log.ts';
+import { describeEvents } from '../src/monitor.ts';
 import { split } from '../src/scanner.ts';
+import { createWallet } from '../src/wallet.ts';
 import { XLAYER_GAS_ASSET, XLAYER_MARKETS } from '../src/xlayer.ts';
 
 const WAD = 10n ** 18n;
 const WEDNESDAY = 1_798_632_000; // 30 December 2026, 12:00 UTC
 const SATURDAY = 1_798_848_000; // 2 January 2027, 00:00 UTC
-const thresholds = { maxUtilization: 0.9, unhealthySeconds: 300, liquidatorSilentSeconds: 300 };
+const thresholds = { maxUtilization: 0.9, unhealthySeconds: 300, liquidatorSilentSeconds: 300, minOperatorGas: 100n };
 
 const market = (over: Partial<MarketSnapshot> = {}, now = WEDNESDAY): MarketSnapshot => ({
   symbol: 'wSPYx',
@@ -90,6 +95,47 @@ test('ignored liquidations and a silent bot', () => {
   assert.deepEqual(found(snapshot({ unhealthy: [{ ...p, since: WEDNESDAY - 299 }] })), []);
   assert.deepEqual(found(snapshot({ unhealthy: [{ ...p, since: WEDNESDAY - 300 }] })), ['critical unhealthy:0xabc:xETH']);
   assert.deepEqual(found(snapshot({ liquidatorAt: WEDNESDAY - 301 })), ['critical liquidator-silent']);
+});
+
+test('gas money of the operator', () => {
+  assert.deepEqual(found(snapshot({ operatorGas: 100n })), []);
+  assert.deepEqual(found(snapshot({ operatorGas: 99n })), ['critical operator-gas']);
+});
+
+test('changes of the administrator key and of the operator are reported', () => {
+  const hash = `0x${'11'.repeat(32)}` as const;
+  const event = (topics: unknown, data: `0x${string}`, logIndex: number) => ({ address: `0x${'22'.repeat(20)}`, topics, data, logIndex, transactionHash: hash }) as Log;
+  const recovery = encodeEventTopics({ abi: adminAbi, eventName: 'RecoveryRequested', args: { newKeyHash: hash } });
+  const operator = encodeEventTopics({ abi: adminAbi, eventName: 'OperatorSet', args: { previousOperator: `0x${'00'.repeat(20)}`, newOperator: `0x${'33'.repeat(20)}` } });
+  const alerts = describeEvents([event(recovery, encodeAbiParameters([{ type: 'uint256' }], [5n]), 0), event(operator, '0x', 1)], new Map());
+  assert.deepEqual(alerts.map((a) => [a.severity, a.message.split(':')[0]]), [['critical', 'RecoveryRequested'], ['critical', 'OperatorSet']]);
+});
+
+test('webhook bodies for Slack, Discord and Telegram', async (t) => {
+  const seen: unknown[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: URL, init: RequestInit) => {
+    seen.push([String(url), JSON.parse(String(init.body))]);
+    return new Response('ok');
+  });
+  await webhook('https://hooks.example/a?b=1')('hi');
+  await webhook('https://api.telegram.org/botT/sendMessage?chat_id=-5')('hi');
+  assert.deepEqual(seen, [
+    ['https://hooks.example/a?b=1', { text: 'hi', content: 'hi' }],
+    ['https://api.telegram.org/botT/sendMessage', { chat_id: '-5', text: 'hi' }],
+  ]);
+});
+
+test('the bot wallet goes into a private file and is never replaced', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'keeper-')), '.env');
+  writeFileSync(file, 'DRY_RUN=true\nKEEPER_PRIVATE_KEY=\nPOLL_SECONDS=10\n');
+  const address = createWallet(file);
+  const text = readFileSync(file, 'utf8');
+  const key = /^KEEPER_PRIVATE_KEY=(0x[0-9a-f]{64})$/m.exec(text)![1] as `0x${string}`;
+  assert.equal(privateKeyToAccount(key).address, address);
+  assert.ok(text.startsWith('DRY_RUN=true\n') && text.endsWith('\nPOLL_SECONDS=10\n'));
+  assert.equal(statSync(file).mode & 0o777, 0o600);
+  assert.throws(() => createWallet(file), /already/);
+  assert.equal(readFileSync(file, 'utf8'), text);
 });
 
 test('weekend window matches the contract', () => {
